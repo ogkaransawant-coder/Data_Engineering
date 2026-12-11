@@ -1,0 +1,370 @@
+{
+  "tenants": [
+    {
+      "id": "acme-corp",
+      "name": "Acme Retail Corp",
+      "tier": "enterprise",
+      "region": "US-EAST"
+    },
+    {
+      "id": "globex-inc",
+      "name": "Globex Enterprise",
+      "tier": "enterprise",
+      "region": "EU-CENTRAL"
+    },
+    {
+      "id": "stark-labs",
+      "name": "Stark Research Labs",
+      "tier": "gov-cloud",
+      "region": "US-WEST"
+    }
+  ],
+  "users": [
+    {
+      "id": "usr-admin-01",
+      "name": "Elena Vance",
+      "email": "elena.vance@platform-ops.io",
+      "persona": "Admin",
+      "primaryTenantId": "acme-corp",
+      "assignedTenants": ["acme-corp", "globex-inc"],
+      "department": "platform-ops",
+      "clearanceLevel": 4,
+      "mfaVerified": true,
+      "accountStatus": "active",
+      "piiAuthorized": false,
+      "canAdministerTenant": true,
+      "contractActive": false,
+      "authorizedDatasets": []
+    },
+    {
+      "id": "usr-analyst-01",
+      "name": "Maya Lin",
+      "email": "maya.lin@acme-corp.com",
+      "persona": "Analyst",
+      "primaryTenantId": "acme-corp",
+      "assignedTenants": ["acme-corp"],
+      "department": "revenue-analytics",
+      "clearanceLevel": 2,
+      "mfaVerified": true,
+      "accountStatus": "active",
+      "piiAuthorized": false,
+      "canAdministerTenant": false,
+      "contractActive": false,
+      "authorizedDatasets": ["ds-sales", "ds-partner-benchmark"]
+    },
+    {
+      "id": "usr-analyst-02",
+      "name": "Jordan Rivera",
+      "email": "jordan.rivera@acme-corp.com",
+      "persona": "Analyst",
+      "primaryTenantId": "acme-corp",
+      "assignedTenants": ["acme-corp", "globex-inc"],
+      "department": "finance-analytics",
+      "clearanceLevel": 3,
+      "mfaVerified": true,
+      "accountStatus": "active",
+      "piiAuthorized": true,
+      "canAdministerTenant": false,
+      "contractActive": false,
+      "authorizedDatasets": ["ds-customer-pii", "ds-ledger"]
+    },
+    {
+      "id": "usr-partner-01",
+      "name": "Marcus Thorne",
+      "email": "m.thorne@northstar-bi.partner",
+      "persona": "External Partner",
+      "primaryTenantId": "acme-corp",
+      "assignedTenants": ["acme-corp"],
+      "department": "external-bi",
+      "clearanceLevel": 1,
+      "mfaVerified": true,
+      "accountStatus": "active",
+      "piiAuthorized": false,
+      "canAdministerTenant": false,
+      "contractActive": true,
+      "authorizedDatasets": ["ds-partner-benchmark"]
+    }
+  ],
+  "resources": [
+    {
+      "id": "res-acme-sales",
+      "name": "Acme Sales Metrics",
+      "tableName": "sales_metrics",
+      "tenantId": "acme-corp",
+      "datasetId": "ds-sales",
+      "resourceType": "analytics_table",
+      "sensitivity": "internal",
+      "minClearance": 2,
+      "ownerDepartment": "revenue-analytics",
+      "containsPii": false,
+      "piiFields": [],
+      "partnerAccessible": false,
+      "immutable": false,
+      "writeProtected": false,
+      "description": "Quarterly revenue, order volume, and regional conversion metrics for Acme Retail Corp."
+    },
+    {
+      "id": "res-acme-pii",
+      "name": "Acme Customer PII Profiles",
+      "tableName": "customer_profiles",
+      "tenantId": "acme-corp",
+      "datasetId": "ds-customer-pii",
+      "resourceType": "pii_table",
+      "sensitivity": "confidential",
+      "minClearance": 3,
+      "ownerDepartment": "customer-success",
+      "containsPii": true,
+      "piiFields": ["customer_email", "ssn_last4", "phone"],
+      "partnerAccessible": false,
+      "immutable": false,
+      "writeProtected": true,
+      "description": "Customer identity records containing sensitive PII columns subject to strict masking and clearance checks."
+    },
+    {
+      "id": "res-acme-partner",
+      "name": "Acme Partner Benchmarks",
+      "tableName": "partner_benchmarks",
+      "tenantId": "acme-corp",
+      "datasetId": "ds-partner-benchmark",
+      "resourceType": "partner_dataset",
+      "sensitivity": "partner_shared",
+      "minClearance": 1,
+      "ownerDepartment": "revenue-analytics",
+      "containsPii": false,
+      "piiFields": [],
+      "partnerAccessible": true,
+      "immutable": false,
+      "writeProtected": true,
+      "description": "Aggregated category benchmark metrics shared selectively with contracted external BI partners."
+    },
+    {
+      "id": "res-acme-config",
+      "name": "Acme Tenant Admin Config",
+      "tableName": "tenant_configs",
+      "tenantId": "acme-corp",
+      "datasetId": "ds-tenant-config",
+      "resourceType": "admin_config",
+      "sensitivity": "restricted",
+      "minClearance": 4,
+      "ownerDepartment": "platform-ops",
+      "containsPii": false,
+      "piiFields": [],
+      "partnerAccessible": false,
+      "immutable": false,
+      "writeProtected": false,
+      "description": "Tenant-level encryption keys, retention schedules, and webhook endpoints."
+    },
+    {
+      "id": "res-globex-sales",
+      "name": "Globex Sales Metrics",
+      "tableName": "sales_metrics",
+      "tenantId": "globex-inc",
+      "datasetId": "ds-sales",
+      "resourceType": "analytics_table",
+      "sensitivity": "internal",
+      "minClearance": 2,
+      "ownerDepartment": "revenue-analytics",
+      "containsPii": false,
+      "piiFields": [],
+      "partnerAccessible": false,
+      "immutable": false,
+      "writeProtected": false,
+      "description": "EMEA & North America sales performance rows isolated to Globex Enterprise."
+    },
+    {
+      "id": "res-globex-ledger",
+      "name": "Globex Financial Ledger",
+      "tableName": "financial_ledgers",
+      "tenantId": "globex-inc",
+      "datasetId": "ds-ledger",
+      "resourceType": "financial_table",
+      "sensitivity": "confidential",
+      "minClearance": 3,
+      "ownerDepartment": "finance-analytics",
+      "containsPii": false,
+      "piiFields": [],
+      "partnerAccessible": false,
+      "immutable": true,
+      "writeProtected": true,
+      "description": "Immutable SOX-regulated general ledger entries for Globex Enterprise."
+    },
+    {
+      "id": "res-stark-telemetry",
+      "name": "Stark R&D Telemetry Vault",
+      "tableName": "rd_telemetry",
+      "tenantId": "stark-labs",
+      "datasetId": "ds-rd",
+      "resourceType": "analytics_table",
+      "sensitivity": "restricted",
+      "minClearance": 4,
+      "ownerDepartment": "research",
+      "containsPii": false,
+      "piiFields": [],
+      "partnerAccessible": false,
+      "immutable": true,
+      "writeProtected": true,
+      "description": "Isolated R&D cluster telemetry belonging strictly to Stark Research Labs."
+    }
+  ],
+  "defaultEnvironment": {
+    "hourOfDay": 14,
+    "networkZone": "corporate_vpn",
+    "ipAddress": "10.24.88.14",
+    "deviceTrusted": true,
+    "riskScore": 15,
+    "country": "US"
+  },
+  "tableData": {
+    "sales_metrics": [
+      {
+        "id": 101,
+        "tenant_id": "acme-corp",
+        "quarter": "2026-Q3",
+        "region": "NA-East",
+        "product_line": "Cloud Suite",
+        "revenue_usd": 482500,
+        "orders_count": 318
+      },
+      {
+        "id": 102,
+        "tenant_id": "acme-corp",
+        "quarter": "2026-Q4",
+        "region": "NA-West",
+        "product_line": "Data Mesh",
+        "revenue_usd": 619000,
+        "orders_count": 402
+      },
+      {
+        "id": 103,
+        "tenant_id": "acme-corp",
+        "quarter": "2026-Q4",
+        "region": "EMEA",
+        "product_line": "Edge Analytics",
+        "revenue_usd": 294800,
+        "orders_count": 195
+      },
+      {
+        "id": 201,
+        "tenant_id": "globex-inc",
+        "quarter": "2026-Q3",
+        "region": "EU-Central",
+        "product_line": "Core ERP",
+        "revenue_usd": 910400,
+        "orders_count": 144
+      },
+      {
+        "id": 202,
+        "tenant_id": "globex-inc",
+        "quarter": "2026-Q4",
+        "region": "UK",
+        "product_line": "Supply AI",
+        "revenue_usd": 745200,
+        "orders_count": 210
+      }
+    ],
+    "customer_profiles": [
+      {
+        "id": 301,
+        "tenant_id": "acme-corp",
+        "customer_name": "Avery Chen",
+        "customer_email": "avery.chen@example.com",
+        "ssn_last4": "4829",
+        "phone": "+1-415-555-0192",
+        "segment": "Enterprise",
+        "lifetime_value": 128400
+      },
+      {
+        "id": 302,
+        "tenant_id": "acme-corp",
+        "customer_name": "Mateo Alvarez",
+        "customer_email": "m.alvarez@example.com",
+        "ssn_last4": "9103",
+        "phone": "+1-212-555-0147",
+        "segment": "Mid-Market",
+        "lifetime_value": 54200
+      },
+      {
+        "id": 303,
+        "tenant_id": "acme-corp",
+        "customer_name": "Priya Nair",
+        "customer_email": "priya.nair@example.com",
+        "ssn_last4": "3371",
+        "phone": "+1-650-555-0188",
+        "segment": "Enterprise",
+        "lifetime_value": 215000
+      }
+    ],
+    "partner_benchmarks": [
+      {
+        "id": 401,
+        "tenant_id": "acme-corp",
+        "category": "Cloud Infrastructure",
+        "benchmark_index": 114.6,
+        "yoy_growth_pct": 18.4,
+        "partner_visible": 1
+      },
+      {
+        "id": 402,
+        "tenant_id": "acme-corp",
+        "category": "Retail POS Telemetry",
+        "benchmark_index": 103.2,
+        "yoy_growth_pct": 9.1,
+        "partner_visible": 1
+      },
+      {
+        "id": 403,
+        "tenant_id": "acme-corp",
+        "category": "Internal Margin Forecast",
+        "benchmark_index": 141.0,
+        "yoy_growth_pct": 24.7,
+        "partner_visible": 0
+      }
+    ],
+    "tenant_configs": [
+      {
+        "id": 501,
+        "tenant_id": "acme-corp",
+        "config_key": "kms_key_alias",
+        "config_value": "alias/acme-prod-cmk-v3",
+        "updated_by": "elena.vance@platform-ops.io"
+      },
+      {
+        "id": 502,
+        "tenant_id": "acme-corp",
+        "config_key": "audit_retention_days",
+        "config_value": "2555",
+        "updated_by": "elena.vance@platform-ops.io"
+      }
+    ],
+    "financial_ledgers": [
+      {
+        "id": 601,
+        "tenant_id": "globex-inc",
+        "fiscal_period": "2026-Q4",
+        "account_code": "GL-4100",
+        "cost_center": "EMEA-OPS",
+        "amount_usd": 1450000,
+        "status": "POSTED_IMMUTABLE"
+      },
+      {
+        "id": 602,
+        "tenant_id": "globex-inc",
+        "fiscal_period": "2026-Q4",
+        "account_code": "GL-5200",
+        "cost_center": "CLOUD-INFRA",
+        "amount_usd": 389000,
+        "status": "POSTED_IMMUTABLE"
+      }
+    ],
+    "rd_telemetry": [
+      {
+        "id": 701,
+        "tenant_id": "stark-labs",
+        "cluster_id": "stark-gpu-09",
+        "experiment_tag": "fusion-sim-v8",
+        "utilization_pct": 94.2,
+        "classification": "TOP_SECRET"
+      }
+    ]
+  }
+}

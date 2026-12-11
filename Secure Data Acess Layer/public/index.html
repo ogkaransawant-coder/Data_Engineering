@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AegisABAC — Multi-Tenant Secure Data Access Layer</title>
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-icon" id="brand-icon" aria-hidden="true"></div>
+        <div>
+          <h1 class="brand-title">AegisABAC</h1>
+          <p class="brand-subtitle">Multi-Tenant Secure Data Access &amp; Policy Decision Point</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="pdp-pill" id="header-pdp-status" role="status" aria-live="polite">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          <span>PDP: Loading…</span>
+        </div>
+        <button type="button" class="btn btn-secondary" id="btn-reset-data" title="Restore sample analytics rows to initial seed state">
+          Reset Sample Data
+        </button>
+      </div>
+    </div>
+
+    <div class="pipeline-bar" aria-label="ABAC Enforcement Workflow">
+      <div class="pipeline-steps">
+        <span class="pipe-step">1. Request</span>
+        <span class="pipe-arrow" aria-hidden="true">&rarr;</span>
+        <span class="pipe-step">2. Attribute Collection</span>
+        <span class="pipe-arrow" aria-hidden="true">&rarr;</span>
+        <span class="pipe-step">3. Policy Decision Point (PDP)</span>
+        <span class="pipe-arrow" aria-hidden="true">&rarr;</span>
+        <span class="pipe-step">4. ABAC Evaluation</span>
+        <span class="pipe-arrow" aria-hidden="true">&rarr;</span>
+        <span class="pipe-step">5. ALLOW / DENY</span>
+        <span class="pipe-arrow" aria-hidden="true">&rarr;</span>
+        <span class="pipe-step">6. SQLite Data Layer</span>
+        <span class="pipe-arrow" aria-hidden="true">&rarr;</span>
+        <span class="pipe-step">7. Persistent Audit Log</span>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container">
+    <!-- KPI Summary Bar -->
+    <section class="kpi-grid" id="kpi-bar" aria-label="Security Telemetry Metrics"></section>
+
+    <!-- Primary Navigation Tabs -->
+    <nav class="tab-bar" role="tablist" aria-label="Dashboard Sections">
+      <button type="button" role="tab" class="tab-btn active" id="tab-simulator" data-tab="simulator" aria-selected="true" aria-controls="panel-simulator">
+        Access Testing &amp; PDP Inspector
+      </button>
+      <button type="button" role="tab" class="tab-btn" id="tab-audit" data-tab="audit" aria-selected="false" aria-controls="panel-audit">
+        Audit Decision Logs
+      </button>
+      <button type="button" role="tab" class="tab-btn" id="tab-policies" data-tab="policies" aria-selected="false" aria-controls="panel-policies">
+        Policy Management
+      </button>
+    </nav>
+
+    <!-- Tab 1: Access Testing & Real-Time Decision Inspector -->
+    <section id="panel-simulator" class="tab-panel active" role="tabpanel" aria-labelledby="tab-simulator">
+      <div class="scenario-strip" id="scenario-presets" aria-label="Same-User Multi-Context Scenarios"></div>
+
+      <div class="simulator-layout">
+        <div class="panel-card" id="access-tester-mount"></div>
+        <div class="panel-card" id="decision-inspector-mount" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- Tab 2: Persistent Searchable Audit Logs -->
+    <section id="panel-audit" class="tab-panel" role="tabpanel" aria-labelledby="tab-audit" hidden>
+      <div class="panel-card" id="audit-log-mount"></div>
+    </section>
+
+    <!-- Tab 3: ABAC Policy Management & Details -->
+    <section id="panel-policies" class="tab-panel" role="tabpanel" aria-labelledby="tab-policies" hidden>
+      <div class="panel-card" id="policy-manager-mount"></div>
+    </section>
+  </main>
+
+  <!-- Toast feedback region -->
+  <div id="toast-region" class="toast-region" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>

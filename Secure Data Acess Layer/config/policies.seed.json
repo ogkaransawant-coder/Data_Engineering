@@ -1,0 +1,408 @@
+{
+  "version": "1.0.0",
+  "combiningAlgorithm": "deny-overrides-default-deny",
+  "policies": [
+    {
+      "id": "pol-deny-suspended-account",
+      "name": "Block Suspended or Inactive Accounts",
+      "description": "Explicitly denies any access attempt when the requesting user's account status is not active.",
+      "effect": "DENY",
+      "priority": 100,
+      "enabled": true,
+      "conditions": [
+        {
+          "attribute": "user.accountStatus",
+          "operator": "neq",
+          "value": "active"
+        }
+      ],
+      "obligations": {}
+    },
+    {
+      "id": "pol-deny-cross-tenant",
+      "name": "Enforce Strict Tenant Boundary Isolation",
+      "description": "Denies access whenever the target resource's tenantId is not present in the user's assignedTenants list.",
+      "effect": "DENY",
+      "priority": 95,
+      "enabled": true,
+      "conditions": [
+        {
+          "attribute": "user.assignedTenants",
+          "operator": "notContainsAttr",
+          "valueRef": "resource.tenantId"
+        }
+      ],
+      "obligations": {}
+    },
+    {
+      "id": "pol-deny-high-risk-score",
+      "name": "Block High-Risk Environmental Context",
+      "description": "Denies requests originating from sessions whose environmental risk score exceeds 70.",
+      "effect": "DENY",
+      "priority": 90,
+      "enabled": true,
+      "conditions": [
+        {
+          "attribute": "environment.riskScore",
+          "operator": "gt",
+          "value": 70
+        }
+      ],
+      "obligations": {}
+    },
+    {
+      "id": "pol-deny-restricted-region",
+      "name": "Block Restricted Geographic Regions",
+      "description": "Denies requests originating from sanctioned or restricted geographic regions.",
+      "effect": "DENY",
+      "priority": 90,
+      "enabled": true,
+      "conditions": [
+        {
+          "attribute": "environment.country",
+          "operator": "eq",
+          "value": "RESTRICTED_REGION"
+        }
+      ],
+      "obligations": {}
+    },
+    {
+      "id": "pol-deny-mutating-without-mfa",
+      "name": "Require MFA for Write & Delete Actions",
+      "description": "Denies any mutating operation (write or delete) if the user has not completed MFA verification.",
+      "effect": "DENY",
+      "priority": 85,
+      "enabled": true,
+      "conditions": [
+        {
+          "attribute": "action.isMutating",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "attribute": "user.mfaVerified",
+          "operator": "eq",
+          "value": false
+        }
+      ],
+      "obligations": {}
+    },
+    {
+      "id": "pol-deny-immutable-delete",
+      "name": "Protect Immutable Compliance Resources from Deletion",
+      "description": "Blocks delete actions on resources marked as immutable (e.g., financial ledgers and compliance logs), regardless of user privileges.",
+      "effect": "DENY",
+      "priority": 85,
+      "enabled": true,
+      "conditions": [
+        {
+          "attribute": "action.name",
+          "operator": "eq",
+          "value": "delete"
+        },
+        {
+          "attribute": "resource.immutable",
+          "operator": "eq",
+          "value": true
+        }
+      ],
+      "obligations": {}
+    },
+    {
+      "id": "pol-deny-public-confidential",
+      "name": "Block Confidential Data over Public Networks",
+      "description": "Denies access to confidential or restricted resources when accessed from public_internet.",
+      "effect": "DENY",
+      "priority": 80,
+      "enabled": true,
+      "conditions": [
+        {
+          "attribute": "resource.sensitivity",
+          "operator": "in",
+          "value": ["confidential", "restricted"]
+        },
+        {
+          "attribute": "environment.networkZone",
+          "operator": "eq",
+          "value": "public_internet"
+        }
+      ],
+      "obligations": {}
+    },
+    {
+      "id": "pol-deny-insufficient-clearance",
+      "name": "Enforce Minimum Security Clearance",
+      "description": "Denies access when the user's clearanceLevel is lower than the resource's minClearance attribute.",
+      "effect": "DENY",
+      "priority": 75,
+      "enabled": true,
+      "conditions": [
+        {
+          "attribute": "user.clearanceLevel",
+          "operator": "ltAttr",
+          "valueRef": "resource.minClearance"
+        }
+      ],
+      "obligations": {}
+    },
+    {
+      "id": "pol-allow-admin-tenant-ops",
+      "name": "Tenant-Scoped Administrative Resource Operations",
+      "description": "Permits users with tenant administration capability, sufficient clearance, MFA, and a trusted corporate device to read, write, or delete within assigned tenants.",
+      "effect": "ALLOW",
+      "priority": 50,
+      "enabled": true,
+      "conditions": [
+        {
+          "attribute": "user.canAdministerTenant",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "attribute": "user.assignedTenants",
+          "operator": "containsAttr",
+          "valueRef": "resource.tenantId"
+        },
+        {
+          "attribute": "user.clearanceLevel",
+          "operator": "gteAttr",
+          "valueRef": "resource.minClearance"
+        },
+        {
+          "attribute": "user.mfaVerified",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "attribute": "environment.deviceTrusted",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "attribute": "environment.networkZone",
+          "operator": "in",
+          "value": ["corporate_vpn", "office_lan"]
+        },
+        {
+          "attribute": "action.name",
+          "operator": "in",
+          "value": ["read", "write", "delete"]
+        }
+      ],
+      "obligations": {
+        "maskPiiIfUnauthorized": true
+      }
+    },
+    {
+      "id": "pol-allow-analyst-pii-read",
+      "name": "Authorized PII Table Read Access",
+      "description": "Permits PII-authorized analysts with MFA, trusted devices, and VPN access to read PII-bearing resources within their tenant.",
+      "effect": "ALLOW",
+      "priority": 45,
+      "enabled": true,
+      "conditions": [
+        {
+          "attribute": "user.piiAuthorized",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "attribute": "user.mfaVerified",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "attribute": "user.assignedTenants",
+          "operator": "containsAttr",
+          "valueRef": "resource.tenantId"
+        },
+        {
+          "attribute": "resource.containsPii",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "attribute": "user.clearanceLevel",
+          "operator": "gteAttr",
+          "valueRef": "resource.minClearance"
+        },
+        {
+          "attribute": "environment.deviceTrusted",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "attribute": "environment.networkZone",
+          "operator": "eq",
+          "value": "corporate_vpn"
+        },
+        {
+          "attribute": "action.name",
+          "operator": "eq",
+          "value": "read"
+        }
+      ],
+      "obligations": {
+        "maskPiiIfUnauthorized": false
+      }
+    },
+    {
+      "id": "pol-allow-analyst-analytics-read",
+      "name": "Business-Hours Tenant Analytics Read Access",
+      "description": "Permits analytics department members to read non-admin analytics, financial, and partner tables inside their tenant during business hours on trusted networks.",
+      "effect": "ALLOW",
+      "priority": 40,
+      "enabled": true,
+      "conditions": [
+        {
+          "attribute": "user.department",
+          "operator": "in",
+          "value": ["revenue-analytics", "finance-analytics"]
+        },
+        {
+          "attribute": "user.assignedTenants",
+          "operator": "containsAttr",
+          "valueRef": "resource.tenantId"
+        },
+        {
+          "attribute": "resource.resourceType",
+          "operator": "in",
+          "value": ["analytics_table", "partner_dataset", "financial_table"]
+        },
+        {
+          "attribute": "user.clearanceLevel",
+          "operator": "gteAttr",
+          "valueRef": "resource.minClearance"
+        },
+        {
+          "attribute": "environment.isBusinessHours",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "attribute": "environment.networkZone",
+          "operator": "in",
+          "value": ["corporate_vpn", "office_lan"]
+        },
+        {
+          "attribute": "action.name",
+          "operator": "eq",
+          "value": "read"
+        }
+      ],
+      "obligations": {
+        "maskPiiIfUnauthorized": true
+      }
+    },
+    {
+      "id": "pol-allow-analyst-own-dept-write",
+      "name": "Department-Owned Analytics Write Access",
+      "description": "Permits analysts to write to non-protected analytics tables owned by their own department within their tenant during business hours with MFA.",
+      "effect": "ALLOW",
+      "priority": 35,
+      "enabled": true,
+      "conditions": [
+        {
+          "attribute": "user.department",
+          "operator": "eqAttr",
+          "valueRef": "resource.ownerDepartment"
+        },
+        {
+          "attribute": "user.assignedTenants",
+          "operator": "containsAttr",
+          "valueRef": "resource.tenantId"
+        },
+        {
+          "attribute": "resource.resourceType",
+          "operator": "eq",
+          "value": "analytics_table"
+        },
+        {
+          "attribute": "resource.writeProtected",
+          "operator": "eq",
+          "value": false
+        },
+        {
+          "attribute": "user.clearanceLevel",
+          "operator": "gte",
+          "value": 2
+        },
+        {
+          "attribute": "user.mfaVerified",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "attribute": "environment.isBusinessHours",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "attribute": "environment.networkZone",
+          "operator": "in",
+          "value": ["corporate_vpn", "office_lan"]
+        },
+        {
+          "attribute": "action.name",
+          "operator": "eq",
+          "value": "write"
+        }
+      ],
+      "obligations": {}
+    },
+    {
+      "id": "pol-allow-external-partner-dataset",
+      "name": "Restricted External Partner Dataset Read",
+      "description": "Permits active external partners to read explicitly authorized non-PII partner-accessible datasets via partner_gateway or VPN with low session risk.",
+      "effect": "ALLOW",
+      "priority": 30,
+      "enabled": true,
+      "conditions": [
+        {
+          "attribute": "user.contractActive",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "attribute": "user.assignedTenants",
+          "operator": "containsAttr",
+          "valueRef": "resource.tenantId"
+        },
+        {
+          "attribute": "resource.partnerAccessible",
+          "operator": "eq",
+          "value": true
+        },
+        {
+          "attribute": "user.authorizedDatasets",
+          "operator": "containsAttr",
+          "valueRef": "resource.datasetId"
+        },
+        {
+          "attribute": "resource.containsPii",
+          "operator": "eq",
+          "value": false
+        },
+        {
+          "attribute": "environment.networkZone",
+          "operator": "in",
+          "value": ["partner_gateway", "corporate_vpn"]
+        },
+        {
+          "attribute": "environment.riskScore",
+          "operator": "lte",
+          "value": 40
+        },
+        {
+          "attribute": "action.name",
+          "operator": "eq",
+          "value": "read"
+        }
+      ],
+      "obligations": {
+        "rowFilterField": "partner_visible",
+        "rowFilterValue": 1
+      }
+    }
+  ]
+}

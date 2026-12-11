@@ -1,0 +1,14 @@
+{
+  "name": "abac-secure-data-access",
+  "version": "1.0.0",
+  "description": "Multi-tenant Secure Data Access Layer with Attribute-Based Access Control (ABAC), Policy Decision Point (PDP), persistent SQLite audit logging, and real-time Security Dashboard.",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "test": "node --test tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  }
+}
