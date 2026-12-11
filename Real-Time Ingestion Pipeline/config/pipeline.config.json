@@ -1,0 +1,42 @@
+{
+  "pipeline": {
+    "name": "iot-telemetry-ingestion",
+    "topic": "iot.telemetry.raw",
+    "dlqTopic": "iot.telemetry.dlq",
+    "consumerGroup": "telemetry-warehouse-ingestor-v1",
+    "partitions": 3,
+    "pollIntervalMs": 50,
+    "maxPollRecords": 25
+  },
+  "schema": {
+    "subject": "iot-telemetry",
+    "compatibilityMode": "BACKWARD",
+    "autoEvolveAdditiveFields": true,
+    "allowCoercibleTypeWidening": true,
+    "baselineSchemaPath": "schemas/iot_telemetry.v1.json"
+  },
+  "sink": {
+    "batchSize": 20,
+    "flushIntervalMs": 500,
+    "warehouseDbPath": "data/warehouse/iot_warehouse.sqlite",
+    "lakehouseDir": "data/lakehouse/iot_telemetry",
+    "brokerDataDir": "data/broker"
+  },
+  "quality": {
+    "maxFutureSkewMs": 300000,
+    "maxStaleAgeDays": 30,
+    "dedupWindowSize": 5000,
+    "bounds": {
+      "temperature_c": { "min": -60, "max": 125 },
+      "humidity_pct": { "min": 0, "max": 100 },
+      "pressure_hpa": { "min": 300, "max": 1150 },
+      "battery_pct": { "min": 0, "max": 100 },
+      "signal_rssi": { "min": -140, "max": 0 }
+    }
+  },
+  "monitoring": {
+    "dlqRateAlertThreshold": 0.15,
+    "minEventsForRateAlert": 10,
+    "dashboardPort": 8080
+  }
+}

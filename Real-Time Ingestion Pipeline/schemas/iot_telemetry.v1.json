@@ -1,0 +1,72 @@
+{
+  "subject": "iot-telemetry",
+  "version": 1,
+  "compatibility": "BACKWARD",
+  "description": "Baseline IoT sensor telemetry schema v1",
+  "requiredFields": ["device_id", "event_timestamp", "temperature_c"],
+  "aliases": {
+    "ts": "event_timestamp",
+    "timestamp": "event_timestamp",
+    "recorded_at": "event_timestamp",
+    "temp": "temperature_c",
+    "temp_c": "temperature_c",
+    "temperature": "temperature_c",
+    "hum": "humidity_pct",
+    "humidity": "humidity_pct",
+    "pressure": "pressure_hpa",
+    "battery": "battery_pct",
+    "rssi": "signal_rssi",
+    "diagnostics.rssi": "signal_rssi",
+    "diagnostics.signal_dbm": "signal_rssi",
+    "fw": "firmware_version",
+    "fw_version": "firmware_version"
+  },
+  "unitConversions": {
+    "temp_f": {
+      "targetField": "temperature_c",
+      "formula": "fahrenheit_to_celsius"
+    },
+    "temperature_f": {
+      "targetField": "temperature_c",
+      "formula": "fahrenheit_to_celsius"
+    }
+  },
+  "fields": {
+    "event_id": {
+      "type": "string",
+      "required": false,
+      "nullable": true,
+      "description": "Unique event UUID or deterministic fallback key"
+    },
+    "device_id": {
+      "type": "string",
+      "required": true,
+      "nullable": false,
+      "description": "Unique IoT sensor identifier"
+    },
+    "event_timestamp": {
+      "type": "timestamp",
+      "required": true,
+      "nullable": false,
+      "description": "Event emission timestamp normalized to UTC ISO-8601"
+    },
+    "temperature_c": {
+      "type": "number",
+      "required": true,
+      "nullable": false,
+      "description": "Ambient or probe temperature in Celsius"
+    },
+    "humidity_pct": {
+      "type": "number",
+      "required": false,
+      "nullable": true,
+      "description": "Relative humidity percentage (0-100)"
+    },
+    "status": {
+      "type": "string",
+      "required": false,
+      "nullable": true,
+      "description": "Device operational state"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "iot-streaming-schema-drift-pipeline",
+  "version": "1.0.0",
+  "description": "Real-time IoT ingestion and transformation pipeline with schema evolution handling, data quality checks, micro-batch warehouse/lakehouse sinks, and monitoring.",
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/cli.js demo",
+    "demo": "node src/cli.js demo",
+    "consume": "node src/cli.js consume",
+    "produce": "node src/cli.js produce",
+    "dashboard": "node src/cli.js dashboard",
+    "inspect": "node src/cli.js inspect",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=22.5.0"
+  },
+  "keywords": [
+    "data-engineering",
+    "streaming",
+    "kafka",
+    "kinesis",
+    "schema-drift",
+    "schema-registry",
+    "iot",
+    "etl",
+    "lakehouse"
+  ],
+  "license": "MIT"
+}

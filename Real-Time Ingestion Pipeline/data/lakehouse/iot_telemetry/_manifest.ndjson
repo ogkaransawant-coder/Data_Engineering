@@ -1,0 +1,4 @@
+{"batchId":"1796966438463-6c5516","committedAt":"2026-12-11T05:20:38.466Z","totalRecords":12,"files":[{"partition":"dt=2026-12-11/schema_v=1","file":"dt=2026-12-11\\schema_v=1\\part-1796966438463-6c5516.ndjson","recordCount":12}]}
+{"batchId":"1796966438964-4fbcb5","committedAt":"2026-12-11T05:20:38.967Z","totalRecords":12,"files":[{"partition":"dt=2026-12-11/schema_v=2","file":"dt=2026-12-11\\schema_v=2\\part-1796966438964-4fbcb5.ndjson","recordCount":12}]}
+{"batchId":"1796966439477-3e3dfd","committedAt":"2026-12-11T05:20:39.480Z","totalRecords":12,"files":[{"partition":"dt=2026-12-11/schema_v=3","file":"dt=2026-12-11\\schema_v=3\\part-1796966439477-3e3dfd.ndjson","recordCount":12}]}
+{"batchId":"1796966440501-f28a28","committedAt":"2026-12-11T05:20:40.503Z","totalRecords":6,"files":[{"partition":"dt=2026-12-11/schema_v=3","file":"dt=2026-12-11\\schema_v=3\\part-1796966440501-f28a28.ndjson","recordCount":6}]}
